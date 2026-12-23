@@ -274,9 +274,18 @@ std::optional<std::string> FormatManager::LookupGame(const std::string& arcPath)
     CaseInsensitiveMap<bool> files;
     for (const auto& name : Files::FileNames(dir))
         files.Set(name, true);
+    // Several entries can name a file the folder has: the longest one wins (the Chinese
+    // Hana to Otome has HANAOTO.exe too, as well as its own HANAOTOC.bin).
+    const std::string* found = nullptr;
+    size_t foundSize = 0;
     for (const auto& [exe, title] : m_gameMap.Items())
-        if (files.Find(exe))
-            return title;
+        if (files.Find(exe) && exe.size() > foundSize)
+        {
+            found = &title;
+            foundSize = exe.size();
+        }
+    if (found)
+        return *found;
 
     // Check archive file name against game map or scheme names
     // (the longest name first, as the C# player's: CHOSAIMIN_TD.WAR has SAIMIN in it too, Saimin
