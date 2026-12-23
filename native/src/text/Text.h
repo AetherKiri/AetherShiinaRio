@@ -13,6 +13,10 @@ namespace openshiina::Text {
 std::string Cp932ToUtf8(const uint8_t* data, size_t length);
 inline std::string Cp932ToUtf8(std::string_view raw) { return Cp932ToUtf8(reinterpret_cast<const uint8_t*>(raw.data()), raw.size()); }
 
+/// The bytes of a Chinese translation's text as UTF-8: code page 950 (Big5) or 936 (GBK), the
+/// code pages GameData::TextCodePage tells. Code page 932 (and any other) as Cp932ToUtf8.
+std::string CodePageToUtf8(int codePage, const uint8_t* data, size_t length);
+
 /// UTF-8 as code page 932, as .NET's encoder gives it: a character with two codes gets the one
 /// outside NEC's selection of IBM's characters (lead bytes ED / EE), one with none "?".
 std::string Utf8ToCp932(std::string_view utf8);
