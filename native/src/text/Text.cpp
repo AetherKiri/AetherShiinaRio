@@ -8,6 +8,8 @@ namespace openshiina::Text {
 namespace {
 
 #include "text/Cp932Table.inc"
+#include "text/Cp950Table.inc"
+#include "text/Cp936Table.inc"
 
 int LeadIndex(uint8_t b)
 {
@@ -59,6 +61,35 @@ std::string Cp932ToUtf8(const uint8_t* data, size_t length)
                 c = kDouble[lead][trail - 0x40];
         }
         AppendUtf8(out, c != 0 ? c : 0x30FB);
+    }
+    return out;
+}
+
+std::string CodePageToUtf8(int codePage, const uint8_t* data, size_t length)
+{
+    if (codePage == 932)
+        return Cp932ToUtf8(data, length);
+    const uint16_t (*table)[191] = codePage == 950 ? kCp950 : codePage == 936 ? kCp936 : nullptr;
+    if (!table)
+        return Cp932ToUtf8(data, length);
+    std::string out;
+    out.reserve(length + length / 2);
+    for (size_t i = 0; i < length; i++)
+    {
+        uint8_t b = data[i];
+        if (b < 0x80)
+        {
+            out += char(b);
+            continue;
+        }
+        uint16_t c = 0;
+        if (b >= 0x81 && b <= 0xFE && i + 1 < length)
+        {
+            uint8_t trail = data[++i];
+            if (trail >= 0x40 && trail <= 0xFE)
+                c = table[b - 0x81][trail - 0x40];
+        }
+        AppendUtf8(out, c != 0 ? c : '?');
     }
     return out;
 }
